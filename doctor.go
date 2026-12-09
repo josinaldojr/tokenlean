@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"tokenlean/internal/audit"
-	"tokenlean/internal/store"
+	"github.com/josinaldojr/tokenlean/internal/audit"
+	"github.com/josinaldojr/tokenlean/internal/store"
 )
 
 type check struct{ level, name, detail string }

@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"tokenlean/internal/filter"
-	"tokenlean/internal/outline"
-	"tokenlean/internal/store"
+	"github.com/josinaldojr/tokenlean/internal/filter"
+	"github.com/josinaldojr/tokenlean/internal/outline"
+	"github.com/josinaldojr/tokenlean/internal/store"
 )
 
 var wrap = map[string]bool{"git": true, "go": true, "npm": true, "pnpm": true, "yarn": true, "pytest": true, "cargo": true, "dotnet": true, "jest": true, "vitest": true, "tsc": true, "eslint": true, "docker": true, "npx": true}

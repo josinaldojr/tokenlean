@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"tokenlean/internal/filter"
-	"tokenlean/internal/store"
+	"github.com/josinaldojr/tokenlean/internal/filter"
+	"github.com/josinaldojr/tokenlean/internal/store"
 )
 
 const usage = `tl — economize tokens em saídas de comandos

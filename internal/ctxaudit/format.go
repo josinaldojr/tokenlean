@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"tokenlean/internal/audit"
+	"github.com/josinaldojr/tokenlean/internal/audit"
 )
 
 func bare(s string) string {

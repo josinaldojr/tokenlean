@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"tokenlean/internal/outline"
-	"tokenlean/internal/store"
+	"github.com/josinaldojr/tokenlean/internal/outline"
+	"github.com/josinaldojr/tokenlean/internal/store"
 )
 
 const wholeFileLimit = 120 // files up to this many lines are printed whole by `tl read`

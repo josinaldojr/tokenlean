@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"time"
 
-	"tokenlean/internal/audit"
+	"github.com/josinaldojr/tokenlean/internal/audit"
 )
 
 var nonAlnum = regexp.MustCompile(`[^A-Za-z0-9]`)

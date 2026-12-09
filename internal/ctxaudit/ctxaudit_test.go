@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"tokenlean/internal/audit"
+	"github.com/josinaldojr/tokenlean/internal/audit"
 )
 
 func write(t *testing.T, p, s string) {

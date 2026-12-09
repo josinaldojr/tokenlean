@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"tokenlean/internal/audit"
-	"tokenlean/internal/ctxaudit"
+	"github.com/josinaldojr/tokenlean/internal/audit"
+	"github.com/josinaldojr/tokenlean/internal/ctxaudit"
 )
 
 // cmdContext: tl context [--project]  — audits the fixed context (default: transcripts of all projects).

@@ -10,9 +10,9 @@ import (
 	"sort"
 	"strings"
 
-	"tokenlean/internal/filter"
-	"tokenlean/internal/outline"
-	"tokenlean/internal/store"
+	"github.com/josinaldojr/tokenlean/internal/filter"
+	"github.com/josinaldojr/tokenlean/internal/outline"
+	"github.com/josinaldojr/tokenlean/internal/store"
 
 	"os"
 	"regexp"

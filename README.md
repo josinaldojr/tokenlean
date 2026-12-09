@@ -19,6 +19,7 @@ CLI em Go que fica entre o agente e o shell para gastar menos tokens.
 
 ## Instalar
     go build -o tl.exe .      # coloque no PATH
+    # ou, sem clonar: go install github.com/josinaldojr/tokenlean@latest   (gera "tokenlean.exe"; renomeie para tl.exe)
     # skill: copie skill/tokenlean para ~/.claude/skills/
     # hook: mescle hooks/settings.example.json em ~/.claude/settings.json
 

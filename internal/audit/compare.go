@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"tokenlean/internal/store"
+	"github.com/josinaldojr/tokenlean/internal/store"
 )
 
 // Group is a set of sessions analysed together.
