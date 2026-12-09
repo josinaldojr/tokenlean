@@ -1,31 +1,67 @@
 # tokenlean (`tl`)
 
-CLI em Go que fica entre o agente e o shell para gastar menos tokens.
+CLI em Go para reduzir os tokens que um agente de código (pensado para o Claude Code) gasta: comprime a saída de
+comandos, lê arquivos por trecho em vez de inteiros e mede o consumo real a partir dos transcripts.
+
+## Uso rápido
+```
+tl run -- go test ./...                  # saída compacta (só falhas + resumo)
+tl outline caminho/arquivo.go            # mapa de símbolos com faixa de linhas
+tl read caminho/arquivo.go --symbol Foo  # só o trecho de Foo
+tl audit --last 3                        # uso real e economia possível nas últimas sessões
+tl doctor                                # a instalação está saudável?
+```
+
+## Recursos
 
 | Recurso | O que faz |
 |---|---|
 | Compressão | Remove ANSI/duplicatas, limita linhas, reduz testes a falhas + resumo, reescreve `git status`→`-sb`, `git log`→`--oneline -n 20` |
 | tsc/eslint/docker | `tsc` ganha `--pretty false` e erros agrupados por arquivo (máx 6/arquivo, 40 total, top códigos); eslint idem (warnings só contados se há erros); `docker build` sem logs de steps, `pull/push` sem barras de progresso, `logs` só o final. Detecção também por conteúdo, então `npm run build/lint` funciona |
 | Outline sob demanda | `tl outline arq` lista símbolos com faixa de linhas (Go via AST; TS/JS, Python, Rust, Java, C#, Kotlin, PHP, Ruby, C/C++, Swift, Shell, PowerShell, SQL, YAML/TOML/JSON, Markdown via heurística); `tl read arq --symbol Nome` ou `--lines a-b` devolve só o trecho; arquivo grande sem flags vira outline + dica |
-| Audit | `tl audit [--last N|--all|--everything]` lê os transcripts do Claude Code (`~/.claude/projects`), soma o uso real da API e simula a economia do `tl` sobre as saídas reais de ferramentas |
-| Guarda de Read | Hook `PreToolUse` em `Read`: arquivo grande (> 250 linhas, `TL_READ_MAX_LINES`) lido inteiro é negado uma vez e a própria negação traz o outline. Read com `offset`/`limit` passa (necessário antes de Edit); repetir o mesmo Read em 10 min também passa. `TL_NO_READ_GUARD=1` desliga |
-| Contexto fixo | `tl context [--project]` mede o contexto real do 1º turno de cada sessão (transcripts), quanto % de tudo que o modelo processou ele representa, inventaria CLAUDE.md/regras/skills/agentes/memória/MCP/plugins e cruza com o uso (skills nunca invocadas), com sugestões em tokens-turno |
-| Teste A/B | `scripts/ab-context.ps1` roda `claude -p` com cada componente desligado (MCP, Chrome, skills, config do usuário, ferramentas) e mede o 1º turno real; roteiro em `docs/AB-TEST.md` |
-| Antes x depois | `tl snapshot` salva um ponto de referência; `tl compare [--since data|foto]` divide os transcripts pela hora de início das sessões e compara métricas por turno (contexto, resultados de ferramentas, Read, % via tl, contexto fixo) + o que o próprio tl mediu desde o corte |
-| Dedup | Mesma saída em < 10 min vira uma linha (`--fresh` força) |
+| Dedup | Mesma saída em menos de 10 min vira uma linha (`--fresh` força) |
 | Tee | Se truncou, salva a saída completa em `~/.tokenlean/tee/` e informa o caminho |
 | Métricas | `tl stats` (tokens estimados = bytes/4) |
-| Hook | `tl hook` reescreve comandos simples do Bash para `tl run --` |
+| Hook de Bash | `tl hook` reescreve comandos simples do Bash para `tl run --` |
+| Guarda de Read | Hook `PreToolUse` em `Read`: arquivo grande (mais de 250 linhas, `TL_READ_MAX_LINES`) lido inteiro é negado uma vez e a própria negação traz o outline. Read com `offset`/`limit` passa (necessário antes de Edit); repetir o mesmo Read em 10 min também passa. `TL_NO_READ_GUARD=1` desliga |
+| Audit | `tl audit [--last N\|--all\|--everything]` lê os transcripts do Claude Code (`~/.claude/projects`), soma o uso real da API e simula a economia do `tl` sobre as saídas reais de ferramentas |
+| Contexto fixo | `tl context [--project]` mede o contexto real do 1º turno de cada sessão, quanto % de tudo que o modelo processou ele representa, inventaria CLAUDE.md/regras/skills/agentes/memória/MCP/plugins e cruza com o uso (skills nunca invocadas), com sugestões em tokens-turno |
+| Antes x depois | `tl snapshot` salva um ponto de referência; `tl compare [--since data\|foto]` divide os transcripts pela hora de início das sessões e compara métricas por turno + o que o próprio `tl` mediu desde o corte |
+| Doctor | `tl doctor` verifica PATH, versão instalada x código, hooks, skill, uso registrado e se o bloqueio de Read já disparou em sessões reais |
+| Teste A/B | `scripts/ab-context.ps1` roda `claude -p` com cada componente desligado (MCP, Chrome, skills, config do usuário, ferramentas) e mede o 1º turno real; roteiro em [`docs/AB-TEST.md`](docs/AB-TEST.md) |
 
 ## Instalar
-    go build -o tl.exe ./cmd/tl      # coloque no PATH
-    # ou, sem clonar: go install github.com/josinaldojr/tokenlean/cmd/tl@latest   (gera tl.exe direto)
-    # skill: copie skill/tokenlean para ~/.claude/skills/
-    # hook: mescle hooks/settings.example.json em ~/.claude/settings.json
 
-## Próximos passos
-Mais linguagens no outline (Java, C#), medição real de tokens por sessão, filtros para dotnet build e pip/npm install.
+**Windows (recomendado)**, com Go instalado:
+
+    git clone https://github.com/josinaldojr/tokenlean.git
+    cd tokenlean
+    .\install.ps1
+
+O instalador roda os testes, compila, copia `tl.exe` para `~\.local\bin` (precisa estar no PATH), copia a skill para
+`~\.claude\skills\tokenlean` e registra os hooks `Bash` e `Read` em `~\.claude\settings.json` (com backup, sem tocar
+no resto). Rode de novo após qualquer mudança. `.\install.ps1 -Uninstall` desfaz. Abra uma sessão nova do Claude Code
+depois de instalar e confira com `tl doctor`.
+
+**Só o binário:**
+
+    go install github.com/josinaldojr/tokenlean/cmd/tl@latest
+
+Skill e hooks, nesse caso, são manuais: copie `skill/tokenlean` para `~/.claude/skills/` e mescle
+`hooks/settings.example.json` em `~/.claude/settings.json`.
+
+Testado no Windows. O código compila e passa no `go vet` para Linux e macOS, mas os testes só foram executados no Windows.
+
+## Privacidade
+Tudo roda localmente e nada é enviado para fora. `tl audit`, `tl context` e `tl compare` leem os transcripts do Claude
+Code em `~/.claude/projects`; métricas, fotos e saídas completas ficam em `~/.tokenlean`. A saída desses comandos
+mostra nomes de comandos e de projetos: revise antes de colar em issues públicas.
+
+## Limitações
+- Tokens são estimados (bytes/4); só os totais da API nos transcripts são exatos.
+- Os hooks seguem o formato do Claude Code testado (2.1.x). Um Bash reescrito pelo hook pode aparecer no transcript
+  como o comando original, então `% via tl` em `tl audit` pode subestimar o uso; `tl stats` mostra o que o `tl` mediu.
+- Fora do Go, o outline é heurístico (regex, indentação e contagem de chaves).
 
 ## Licença
-
 [MIT](LICENSE)

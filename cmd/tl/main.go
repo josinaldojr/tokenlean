@@ -17,16 +17,16 @@ import (
 
 const usage = `tl — economize tokens em saídas de comandos
 
-  tl run [--raw] [--fresh] -- <cmd> [args]   executa e devolve saída compacta
-  tl outline <arquivo>...                     mapa de símbolos com linhas (sem ler o corpo)
-  tl read <arq> [--symbol N] [--lines a-b]   lê só o trecho pedido
-  tl audit [--last N|--all|--everything]   mede uso real nos transcripts do Claude Code e simula a economia do tl
-  tl context [--project]                     audita o contexto fixo (skills, CLAUDE.md, MCP) com dados reais
-  tl snapshot                               salva uma foto (audit + context + stats) como ponto de referência
-  tl compare [--since data|foto]             compara sessões antes x depois da foto (métricas por turno)
-  tl doctor                                 verifica a instalação (PATH, hooks, skill, versão, uso real)
-  tl stats                                   economia acumulada
-  tl hook                                    hook PreToolUse do Claude Code (stdin JSON)
+  tl run [--raw] [--fresh] -- <cmd> [args]  executa e devolve saída compacta
+  tl outline <arquivo>...                   mapa de símbolos com linhas (sem ler o corpo)
+  tl read <arq> [--symbol N] [--lines a-b]  lê só o trecho pedido
+  tl audit [--last N|--all|--everything]    mede o uso real nos transcripts do Claude Code
+  tl context [--project]                    audita o contexto fixo (skills, CLAUDE.md, MCP)
+  tl snapshot                               salva uma foto (audit + context + stats)
+  tl compare [--since data|foto]            compara sessões antes x depois da foto
+  tl doctor                                 verifica a instalação (PATH, hooks, skill, uso)
+  tl stats                                  economia acumulada
+  tl hook                                   hook PreToolUse do Claude Code (stdin JSON)
 
   --raw    sem filtro (passa a saída inteira)
   --fresh  ignora a deduplicação de saída repetida`
