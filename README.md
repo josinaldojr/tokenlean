@@ -52,6 +52,17 @@ depois de instalar e confira com `tl doctor`.
 Skill e hooks, nesse caso, são manuais: copie `skill/tokenlean` para `~/.claude/skills/` e mescle
 `hooks/settings.example.json` em `~/.claude/settings.json`.
 
+## Backend AST opcional (protótipo)
+
+Por padrão o outline é heurístico fora do Go. Compilando com a tag `treesitter`, Java, C#, TypeScript/TSX e Python passam a usar gramáticas [tree-sitter](https://tree-sitter.github.io/) por meio do runtime em Go puro [`gotreesitter`](https://github.com/odvcencio/gotreesitter), sem cgo e sem compilador C:
+
+```bash
+go build -tags treesitter -o tl ./cmd/tl     # compila para qualquer GOOS/GOARCH
+TL_OUTLINE=heuristic tl outline Arquivo.java  # força o motor heurístico mesmo com a tag
+```
+
+Nas fixtures, o AST produz as mesmas faixas de linhas da heurística e corrige o que ela erra: métodos de Java sem modificador, membros de interface em TypeScript e a faixa de funções aninhadas em Python. Em contrapartida o binário passa de ~5 MB para ~20 MB (as gramáticas vão embutidas). Linguagens fora dessa lista continuam heurísticas. Os testes do AST rodam com `go test -tags treesitter ./internal/outline` (goldens `*.ast.golden`, código quebrado e CRLF).
+
 ## Testes e benchmark
 
 A suíte tem vários níveis, todos determinísticos (sem relógio nem aleatoriedade sem semente):

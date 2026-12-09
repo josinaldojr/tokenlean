@@ -42,6 +42,11 @@ func Parse(path string, src []byte) (syms []Symbol, ok bool) {
 	if !found {
 		return nil, false
 	}
+	if astEnabled() {
+		if s, ok := astBackend(ext, src); ok {
+			return s, true
+		}
+	}
 	syms = parseLang(lines, lg)
 	fillEnds(syms, lines, lg.ends)
 	TrimEnds(syms, lines)

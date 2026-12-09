@@ -50,6 +50,7 @@ const junk = "{}()\"'`#/*\n"
 
 // TestMutatedFixtures truncates and corrupts every fixture; Parse must stay valid and deterministic.
 func TestMutatedFixtures(t *testing.T) {
+	t.Setenv("TL_OUTLINE", "heuristic")
 	rng := rand.New(rand.NewSource(42))
 	for _, p := range fixtureFiles(t) {
 		src, _ := os.ReadFile(p)

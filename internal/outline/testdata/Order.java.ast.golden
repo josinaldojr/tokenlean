@@ -1,0 +1,11 @@
+# Order.java (50 lines, 10 symbols)
+   5-49   Order                          | public class Order<T extends Item> implements Comparable<Order<T>> {
+  14-16   Order.Order                    | public Order(List<T> items) {
+  18-21   Order.compareTo                | public int compareTo(Order<T> other) {
+  23-31   Order.fold                     | public <R> R fold(
+  33-40   Order.Builder                  | static class Builder {
+  36-39   Order.Builder.with             | Builder with(int n) {
+  42-44   Order.Visitor                  | interface Visitor {
+  43-43   Order.Visitor.visit            | void visit(Order<?> o);
+  46-46   Order.Status                   | enum Status { NEW, DONE }
+  48-48   Order.run                      | abstract void run();

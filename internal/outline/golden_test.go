@@ -69,6 +69,7 @@ func checkStructure(t testing.TB, path string, src []byte, syms []Symbol, overla
 }
 
 func TestGolden(t *testing.T) {
+	t.Setenv("TL_OUTLINE", "heuristic") // goldens pin the heuristic engine; AST goldens live in treesitter_test.go
 	files, err := filepath.Glob(filepath.Join("testdata", "*"))
 	if err != nil || len(files) == 0 {
 		t.Fatalf("no fixtures: %v", err)
