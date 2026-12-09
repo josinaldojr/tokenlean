@@ -1,0 +1,11 @@
+# Cart.cs (45 lines, 10 symbols)
+   3-44   Shop.Core                      | namespace Shop.Core
+   5-41   Cart                           | public sealed class Cart : IDisposable
+  11-11   Cart.Name                      | public string Name { get; set; }
+  13-13   Cart.Count                     | public int Count => items.Count;
+  15-18   Cart.Cart                      | public Cart(string name)
+  20-31   Cart.TotalAsync                | public async Task<decimal> TotalAsync(
+  33-33   Cart.Dispose                   | public void Dispose() { }
+  35-38   Cart.IPricer                   | public interface IPricer
+  40-40   Cart.Kind                      | public enum Kind { A, B }
+  43-43   Money                          | public record Money(decimal Amount, string Currency);

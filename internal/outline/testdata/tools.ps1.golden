@@ -1,0 +1,4 @@
+# tools.ps1 (22 lines, 3 symbols)
+   7-14   Get-Thing                      | function Get-Thing {
+  16-16   Set-Thing                      | function Set-Thing { param($v) $v }
+  18-21   Remove-Thing                   | Function Remove-Thing

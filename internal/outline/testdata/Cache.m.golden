@@ -1,0 +1,8 @@
+# Cache.m (24 lines, 7 symbols)
+   3-6    Cache                          | @interface Cache : NSObject
+   4-4    put                            | - (void)put:(NSString *)k;
+   5-5    shared                         | + (instancetype)shared;
+   8-19   Cache                          | @implementation Cache
+  10-13   shared                         | + (instancetype)shared {
+  15-17   put                            | - (void)put:(NSString *)k {
+  21-23   helper                         | int helper(int a) {

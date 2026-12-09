@@ -56,7 +56,9 @@ func cmdContext(a []string) int {
 			med, _, _, _, _ := v.Summary()
 			rows = append(rows, row{k, len(v.Baselines), med})
 		}
-		sort.Slice(rows, func(i, j int) bool { return rows[i].med > rows[j].med })
+		sort.Slice(rows, func(i, j int) bool {
+			return rows[i].med > rows[j].med || (rows[i].med == rows[j].med && rows[i].name < rows[j].name)
+		})
 		fmt.Println("\nBASELINE POR PROJETO (mediana do 1º turno)")
 		for _, r := range rows {
 			fmt.Printf("  %7d  %2d sessões  %s\n", r.med, r.n, r.name)

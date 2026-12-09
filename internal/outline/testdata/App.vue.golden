@@ -1,0 +1,6 @@
+# App.vue (20 lines, 5 symbols)
+   1-3    template                       | <template>
+   5-15   script                         | <script setup lang="ts">
+  10-12   greet                          | function greet(name: string): string {
+  14-14   double                         | const double = (n: number) => n * 2
+  17-19   style                          | <style scoped>

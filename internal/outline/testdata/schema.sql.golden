@@ -1,0 +1,5 @@
+# schema.sql (18 lines, 4 symbols)
+   2-4    users                          | CREATE TABLE users (
+   7-7    idx_users_name                 | CREATE UNIQUE INDEX idx_users_name ON users (name);
+   9-11   active_users                   | create or replace view active_users as
+  13-15   add                            | CREATE FUNCTION add(a int, b int) RETURNS int AS $$

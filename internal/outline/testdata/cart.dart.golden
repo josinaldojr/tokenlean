@@ -1,0 +1,12 @@
+# cart.dart (47 lines, 11 symbols)
+   3-25   Cart                           | abstract class Cart<T extends Item> {
+   9-11   Cart.add                       | Future<void> add(T item) async {
+  13-13   Cart.count                     | int get count => items.length;
+  15-17   Cart.label                     | static String label(String s) {
+  27-29   Logger                         | mixin Logger {
+  28-28   Logger.log                     | void log(String m) => print(m);
+  31-31   Kind                           | enum Kind { a, b }
+  33-35   Names                          | extension Names on List<String> {
+  34-34   Names.joined                   | String joined() => join(',');
+  37-42   compute                        | Future<int> compute(int x) async {
+  44-46   main                           | void main() {

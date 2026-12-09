@@ -1,0 +1,17 @@
+$primary: #333;
+
+@mixin center($w: 100px) {
+  width: $w;
+  margin: 0 auto;
+}
+
+.btn {
+  color: $primary;
+  &:hover { color: red; }
+  .icon { @include center; }
+}
+
+// line comment {
+@function rem($px) {
+  @return $px / 16 * 1rem;
+}

@@ -1,0 +1,12 @@
+# Player.swift (40 lines, 11 symbols)
+   3-19   Player                         | public struct Player: Codable {
+   8-10   Player.init                    | init(name: String) {
+  12-14   Player.add                     | mutating func add(_ n: Int) {
+  16-18   Player.describe                | func describe() -> String {
+  21-23   Scorer                         | protocol Scorer {
+  22-22   Scorer.score                   | func score() -> Int
+  25-27   Player                         | extension Player: Scorer {
+  26-26   Player.score                   | func score() -> Int { return score }
+  29-37   Game                           | public final class Game {
+  32-36   Game.start                     | public static func start(
+  39-39   Level                          | enum Level { case easy, hard }

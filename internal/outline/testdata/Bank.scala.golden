@@ -1,0 +1,10 @@
+# Bank.scala (33 lines, 9 symbols)
+   5-8    Account                        | sealed trait Account {
+   7-7    Account.balance                | def balance: Double
+  10-19   Savings                        | case class Savings(owner: String, balance: Double) extends Account {
+  11-14   Savings.deposit                | def deposit(n: Double): Savings = {
+  16-18   Savings.audit                  | private def audit(): Unit = {
+  21-28   Bank                           | object Bank {
+  22-25   Bank.open                      | def open(
+  27-27   Bank.total                     | def total(xs: Seq[Account]) = xs.map(_.balance).sum
+  30-32   Level                          | enum Level {

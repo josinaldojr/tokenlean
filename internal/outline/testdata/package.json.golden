@@ -1,0 +1,5 @@
+# package.json (12 lines, 4 symbols)
+   2-2    name                           | "name": "demo",
+   3-3    version                        | "version": "1.0.0",
+   4-7    scripts                        | "scripts": {
+   8-11   dependencies                   | "dependencies": {

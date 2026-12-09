@@ -1,0 +1,5 @@
+# build.gradle (20 lines, 4 symbols)
+   1-3    plugins                        | plugins {
+   5-7    repositories                   | repositories {
+   9-11   dependencies                   | dependencies {
+  13-15   version                        | def version() {

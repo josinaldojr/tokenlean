@@ -1,0 +1,31 @@
+# Root types
+type Query {
+  user(id: ID!): User
+  users: [User!]!
+}
+
+"""A user."""
+type User implements Node {
+  id: ID!
+  name: String
+}
+
+interface Node { id: ID! }
+
+enum Role { ADMIN USER }
+
+input NewUser {
+  name: String!
+}
+
+extend type Query {
+  me: User
+}
+
+union Result = User | Error
+
+scalar Date
+
+query GetUser($id: ID!) {
+  user(id: $id) { name }
+}

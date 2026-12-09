@@ -1,0 +1,11 @@
+# Service.php (52 lines, 10 symbols)
+   6-33   UserService                    | final class UserService
+  13-15   UserService.__construct        | public function __construct(private Repo $repo)
+  17-23   UserService.find               | public function find(int $id): ?User
+  25-30   UserService.make               | public static function make(
+  32-32   UserService.hook               | abstract protected function hook(): void;
+  35-38   Greeter                        | interface Greeter
+  37-37   Greeter.greet                  | public function greet(string $n): string;
+  40-46   Loggable                       | trait Loggable
+  42-45   Loggable.log                   | public function log(string $m): void
+  48-51   helper                         | function helper(int $x): int

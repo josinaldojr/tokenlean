@@ -8,6 +8,7 @@ import (
 	"go/parser"
 	"go/token"
 	"path/filepath"
+	"sort"
 	"strings"
 )
 
@@ -36,6 +37,9 @@ func Parse(path string, src []byte) (syms []Symbol, ok bool) {
 	}
 	lg, found := langs[ext]
 	if !found {
+		lg, found = langByName(filepath.Base(path))
+	}
+	if !found {
 		return nil, false
 	}
 	syms = parseLang(lines, lg)
@@ -50,6 +54,7 @@ func Supported() []string {
 	for e := range langs {
 		out = append(out, e)
 	}
+	sort.Strings(out)
 	return out
 }
 
@@ -58,7 +63,7 @@ func Find(syms []Symbol, name string) []Symbol {
 	var out []Symbol
 	for _, s := range syms {
 		bare := s.Name
-		if i := strings.LastIndex(bare, "."); i >= 0 {
+		if i := strings.LastIndexAny(bare, ".:"); i >= 0 {
 			bare = bare[i+1:]
 		}
 		if s.Name == name || bare == name {
@@ -180,7 +185,25 @@ func parseGo(path string, src []byte, lines []string) ([]Symbol, bool) {
 			}
 		}
 	}
-	return out, true
+	return sanitize(out, len(lines)), true
+}
+
+// sanitize drops or clamps symbols with impossible positions (the Go parser can produce them on broken code).
+func sanitize(in []Symbol, total int) []Symbol {
+	out := in[:0]
+	for _, s := range in {
+		if s.Name == "" || s.Start < 1 || s.Start > total {
+			continue
+		}
+		if s.End < s.Start {
+			s.End = s.Start
+		}
+		if s.End > total {
+			s.End = total
+		}
+		out = append(out, s)
+	}
+	return out
 }
 
 func recvName(e ast.Expr) string {

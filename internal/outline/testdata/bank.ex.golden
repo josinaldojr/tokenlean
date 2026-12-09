@@ -1,0 +1,8 @@
+# bank.ex (31 lines, 7 symbols)
+   1-30   Bank.Account                   | defmodule Bank.Account do
+   5-9    Bank.Account.open              | def open(initial) do
+  11-11   Bank.Account.balance           | def balance(pid), do: GenServer.call(pid, :balance)
+  13-19   Bank.Account.validate          | defp validate(n) when n > 0 do
+  21-21   Bank.Account.unless_zero       | defmacro unless_zero(n, do: block) do
+  27-29   Bank.Account.Inner             | defmodule Inner do
+  28-28   Bank.Account.Inner.hi          | def hi, do: :hi

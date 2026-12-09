@@ -1,0 +1,5 @@
+# Util.pm (22 lines, 4 symbols)
+   1-1    My::Util                       | package My::Util;
+   5-10   trim                           | sub trim {
+  12-15   join_all                       | sub join_all {
+  17-17   My::Other                      | package My::Other;

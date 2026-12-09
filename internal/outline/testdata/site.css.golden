@@ -1,0 +1,6 @@
+# site.css (24 lines, 5 symbols)
+   2-4    :root                          | :root {
+   6-8    body, html                     | body, html {
+  10-12   .card > .title:hover           | .card > .title:hover {
+  14-18   @media (max-width: 600px)      | @media (max-width: 600px) {
+  20-23   @keyframes spin                | @keyframes spin {

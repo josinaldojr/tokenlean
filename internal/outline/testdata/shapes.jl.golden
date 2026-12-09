@@ -1,0 +1,7 @@
+# shapes.jl (33 lines, 6 symbols)
+   1-32   Shapes                         | module Shapes
+   5-7    Circle                         | struct Circle <: Shape
+   9-11   Counter                        | mutable struct Counter
+  16-18   area                           | function area(c::Circle)
+  20-23   inc!                           | function inc!(c::Counter)
+  25-30   twice                          | macro twice(ex)

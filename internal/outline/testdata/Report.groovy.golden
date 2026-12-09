@@ -1,0 +1,8 @@
+# Report.groovy (28 lines, 7 symbols)
+   3-19   Report                         | class Report {
+   7-10   Report.render                  | def render(Map opts = [:]) {
+  12-14   Report.of                      | static Report of(String t) {
+  16-18   Report.clean                   | private String clean(String raw) {
+  21-23   Printable                      | trait Printable {
+  22-22   Printable.print                | abstract void print()
+  25-27   helper                         | def helper(x) {

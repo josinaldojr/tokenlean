@@ -65,6 +65,11 @@ func Apply(args []string, raw string, exit int) Result {
 			return eslintOutput(s)
 		}
 	}
+	if c, ok := collapseSimilar(s); ok {
+		r := cap(c, 40, 40)
+		r.Truncated = true
+		return r
+	}
 	return cap(s, 40, 40)
 }
 
@@ -135,22 +140,61 @@ func isTest(a []string) bool {
 
 var errLine = regexp.MustCompile(`(?i)(fail|error|panic|exception|assert|expected|✕|✗|traceback|--- fail)`)
 
-// testOutput: success → short summary; failure → only error-looking lines + tail.
+// / summaryLine matches per-package / per-run result lines of common test runners.
+var summaryLine = regexp.MustCompile(`(?i)^(ok\s|fail\s|fail$|pass$|\?\s|panic:|test result:|tests?:|test files|test suites?:|ran \d+ test|=+ .*(passed|failed|error)|\d+ (passed|failed)|.*\b\d+ (passed|failed)\b|--- fail)`)
+
+// testOutput: success → summary lines only; failure → error lines with their message block, plus the tail.
 func testOutput(s string, exit int) Result {
 	lines := strings.Split(s, "\n")
 	if exit == 0 {
 		if len(lines) <= 12 {
 			return Result{Text: s}
 		}
-		return Result{Text: strings.Join(lines[len(lines)-8:], "\n") + fmt.Sprintf("\n… [passed; %d earlier lines omitted]", len(lines)-8), Truncated: true}
+		var keep, oks []string
+		for _, l := range lines {
+			if !summaryLine.MatchString(strings.TrimSpace(l)) {
+				continue
+			}
+			if strings.HasPrefix(l, "ok ") || strings.HasPrefix(l, "ok\t") {
+				oks = append(oks, l)
+				continue
+			}
+			keep = append(keep, l)
+		}
+		if len(oks) > 6 { // many passing packages: the count is what matters
+			keep = append([]string{fmt.Sprintf("ok  %d packages passed (%s … %s)", len(oks), field1(oks[0]), field1(oks[len(oks)-1]))}, keep...)
+		} else {
+			keep = append(oks, keep...)
+		}
+		if len(keep) == 0 {
+			keep = lines[len(lines)-8:]
+		} else if last := lines[len(lines)-1]; last != "" && last != keep[len(keep)-1] {
+			keep = append(keep, last)
+		}
+		if len(keep) > 40 {
+			keep = keep[len(keep)-40:]
+		}
+		return Result{Text: strings.Join(keep, "\n") + fmt.Sprintf("\n… [passed; %d lines omitted]", len(lines)-len(keep)), Truncated: true}
+	}
+	indented := func(l string) bool { return strings.HasPrefix(l, " ") || strings.HasPrefix(l, "\t") }
+	marked := make([]bool, len(lines))
+	for i, l := range lines {
+		if !errLine.MatchString(l) {
+			continue
+		}
+		marked[i] = true
+		// the message block may precede (go test -v) or follow (go test, pytest) the marker line
+		for j, n := i-1, 0; j >= 0 && n < 6 && indented(lines[j]) && strings.TrimSpace(lines[j]) != ""; j, n = j-1, n+1 {
+			marked[j] = true
+		}
+		for j, n := i+1, 0; j < len(lines) && n < 6 && indented(lines[j]) && strings.TrimSpace(lines[j]) != ""; j, n = j+1, n+1 {
+			marked[j] = true
+		}
 	}
 	var keep []string
 	for i, l := range lines {
-		if errLine.MatchString(l) {
+		if marked[i] {
 			keep = append(keep, l)
-			if i+1 < len(lines) && strings.HasPrefix(lines[i+1], " ") {
-				keep = append(keep, lines[i+1])
-			}
 		}
 	}
 	keep = append(keep, "--- tail ---")
@@ -168,4 +212,40 @@ func testOutput(s string, exit int) Result {
 // i.e. safe to run through `tl run` as plain argv.
 func IsSimple(cmd string) bool {
 	return strings.TrimSpace(cmd) != "" && !strings.ContainsAny(cmd, "|&;<>$`()\n\"'")
+}
+
+// digitRun normalises numbers so that "pkg-1" and "pkg-2" look alike.
+var digitRun = regexp.MustCompile(`[0-9]+`)
+
+// collapseSimilar folds runs (>=5) of lines that differ only by numbers into the first two,
+// a "×N similar" marker and the last one, so boundaries stay visible.
+// noisyLine limits collapsing to log-style noise; data rows that merely differ by numbers are never folded.
+var noisyLine = regexp.MustCompile(`(?i)^\s*(npm (warn|http|notice)|warn(ing)?\b|debug\b|info\b|downloading|fetching|fetched|resolving|progress)`)
+
+func collapseSimilar(s string) (string, bool) {
+	lines := strings.Split(s, "\n")
+	var out []string
+	changed := false
+	for i := 0; i < len(lines); {
+		key := digitRun.ReplaceAllString(lines[i], "#")
+		j := i + 1
+		for j < len(lines) && strings.TrimSpace(lines[i]) != "" && digitRun.ReplaceAllString(lines[j], "#") == key {
+			j++
+		}
+		if n := j - i; n >= 5 && noisyLine.MatchString(lines[i]) && len(strings.Join(strings.Fields(strings.ReplaceAll(key, "#", "")), "")) >= 12 {
+			out = append(out, lines[i], lines[i+1], fmt.Sprintf("… [%d similar lines]", n-3), lines[j-1])
+			changed = true
+		} else {
+			out = append(out, lines[i:j]...)
+		}
+		i = j
+	}
+	return strings.Join(out, "\n"), changed
+}
+
+func field1(l string) string {
+	if f := strings.Fields(l); len(f) > 1 {
+		return f[1]
+	}
+	return ""
 }

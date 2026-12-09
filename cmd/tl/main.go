@@ -25,6 +25,7 @@ const usage = `tl — economize tokens em saídas de comandos
   tl snapshot                               salva uma foto (audit + context + stats)
   tl compare [--since data|foto]            compara sessões antes x depois da foto
   tl doctor                                 verifica a instalação (PATH, hooks, skill, uso)
+  tl bench [--json]                         benchmark determinístico: tokens cru x lean + retenção
   tl stats                                  economia acumulada
   tl hook                                   hook PreToolUse do Claude Code (stdin JSON)
 
@@ -51,6 +52,8 @@ func main() {
 		os.Exit(cmdCompare(os.Args[2:]))
 	case "snapshot":
 		os.Exit(cmdSnapshot())
+	case "bench":
+		os.Exit(cmdBench(os.Args[2:]))
 	case "doctor":
 		os.Exit(cmdDoctor())
 	case "stats":
@@ -164,7 +167,10 @@ func stats() {
 	for k := range by {
 		keys = append(keys, k)
 	}
-	sort.Slice(keys, func(i, j int) bool { return by[keys[i]].raw-by[keys[i]].out > by[keys[j]].raw-by[keys[j]].out })
+	sort.Slice(keys, func(i, j int) bool {
+		si, sj := by[keys[i]].raw-by[keys[i]].out, by[keys[j]].raw-by[keys[j]].out
+		return si > sj || (si == sj && keys[i] < keys[j])
+	})
 	fmt.Printf("%-28s %5s %9s %9s %6s\n", "comando", "runs", "bruto", "enviado", "econ.")
 	for _, k := range keys {
 		a := by[k]

@@ -56,7 +56,10 @@ func cmdAudit(a []string) int {
 			pattern = filepath.Join(projectDir(cwd), "*.jsonl")
 		}
 		matches, _ := filepath.Glob(pattern)
-		sort.Slice(matches, func(i, j int) bool { return mtime(matches[i]).After(mtime(matches[j])) })
+		sort.Slice(matches, func(i, j int) bool {
+			mi, mj := mtime(matches[i]), mtime(matches[j])
+			return mi.After(mj) || (mi.Equal(mj) && matches[i] < matches[j])
+		})
 		if len(matches) == 0 {
 			fmt.Fprintln(os.Stderr, "tl: nenhum transcript encontrado em", pattern)
 			return 1

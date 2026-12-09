@@ -1,0 +1,10 @@
+# schema.graphql (32 lines, 9 symbols)
+   1-5    Query                          | type Query {
+   8-11   User                           | type User implements Node {
+  13-13   Node                           | interface Node { id: ID! }
+  15-15   Role                           | enum Role { ADMIN USER }
+  17-19   NewUser                        | input NewUser {
+  21-23   Query                          | extend type Query {
+  25-25   Result                         | union Result = User | Error
+  27-27   Date                           | scalar Date
+  29-31   GetUser                        | query GetUser($id: ID!) {

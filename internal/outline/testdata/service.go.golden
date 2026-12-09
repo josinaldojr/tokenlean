@@ -1,0 +1,11 @@
+# service.go (57 lines, 10 symbols)
+   9-13   Version                        | const (Version, Name)
+  15-15   ErrNotFound                    | var ErrNotFound
+  17-21   Server                         | type Server struct {
+  24-24   ID                             | type ID                        int
+  25-28   Pair                           | type Pair[K comparable, V any] struct {
+  31-34   Handler                        | type Handler interface {
+  36-41   NewServer                      | func NewServer() *Server {
+  43-52   Server.Start                   | func (s *Server) Start(
+  54-54   Pair.Swap                      | func (p Pair[K, V]) Swap() Pair[V, K] { return Pair[V, K]{} }
+  56-56   init                           | func init() {}

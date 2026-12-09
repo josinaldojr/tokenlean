@@ -20,7 +20,7 @@ tl doctor                                # a instalação está saudável?
 |---|---|
 | Compressão | Remove ANSI/duplicatas, limita linhas, reduz testes a falhas + resumo, reescreve `git status`→`-sb`, `git log`→`--oneline -n 20` |
 | tsc/eslint/docker | `tsc` ganha `--pretty false` e erros agrupados por arquivo (máx 6/arquivo, 40 total, top códigos); eslint idem (warnings só contados se há erros); `docker build` sem logs de steps, `pull/push` sem barras de progresso, `logs` só o final. Detecção também por conteúdo, então `npm run build/lint` funciona |
-| Outline sob demanda | `tl outline arq` lista símbolos com faixa de linhas (Go via AST; TS/JS, Python, Rust, Java, C#, Kotlin, PHP, Ruby, C/C++, Swift, Shell, PowerShell, SQL, YAML/TOML/JSON, Markdown via heurística); `tl read arq --symbol Nome` ou `--lines a-b` devolve só o trecho; arquivo grande sem flags vira outline + dica |
+| Outline sob demanda | `tl outline arq` lista símbolos com faixa de linhas (Go via AST; heurística para TS/JS/Vue/Svelte, Python, Rust, Java, C#, Kotlin, Scala, Groovy/Gradle, Dart, Swift, Objective-C, PHP, Ruby, Lua, Elixir, Julia, Perl, Haskell, Zig, R, Solidity, C/C++, Shell, PowerShell, SQL, CSS/SCSS/Less, Protobuf, GraphQL, Terraform, Dockerfile, Makefile, YAML/TOML/JSON e Markdown); `tl read arq --symbol Nome` ou `--lines a-b` devolve só o trecho; arquivo grande sem flags vira outline + dica |
 | Dedup | Mesma saída em menos de 10 min vira uma linha (`--fresh` força) |
 | Tee | Se truncou, salva a saída completa em `~/.tokenlean/tee/` e informa o caminho |
 | Métricas | `tl stats` (tokens estimados = bytes/4) |
@@ -52,6 +52,26 @@ depois de instalar e confira com `tl doctor`.
 Skill e hooks, nesse caso, são manuais: copie `skill/tokenlean` para `~/.claude/skills/` e mescle
 `hooks/settings.example.json` em `~/.claude/settings.json`.
 
+## Testes e benchmark
+
+A suíte tem vários níveis, todos determinísticos (sem relógio nem aleatoriedade sem semente):
+
+| Nível | O que cobre |
+| --- | --- |
+| Unitário | filtros, outline, auditoria, store, doctor |
+| Golden | `internal/outline/testdata/`: ~40 arquivos realistas (chaves em strings/comentários, assinaturas em várias linhas, anotações, genéricos, classes aninhadas) com o outline esperado em `*.golden`; regenere com `UPDATE_GOLDEN=1 go test ./internal/outline` e revise o diff |
+| Propriedades e fuzz | `FuzzParse` e fixtures mutiladas/embaralhadas: nunca dá pânico, faixas válidas, ordem estável, CRLF equivale a LF; filtros nunca expandem a saída e a ordem de relatórios com empates não varia |
+| E2E | `cmd/tl/e2e_test.go` compila o binário e o roda com `HOME` isolado: código de saída, `--raw`, dedup, outline/read, hooks de Bash e Read, `stats` |
+| Benchmark | `tl bench`: 15 cenários sintéticos (go test, pytest, cargo, tsc, eslint, docker, git diff, logs, leitura por símbolo) medem tokens cru × lean **e a retenção** das informações críticas (nomes de testes que falharam, mensagens, códigos de erro, caminhos). Falha se perder qualquer uma ou ficar abaixo do ganho mínimo |
+
+```text
+$ tl bench
+...
+TOTAL      36205     4416   87.8%   68/68   15/15 scenarios ok
+```
+
+O benchmark mede compressão e retenção em cenários reproduzíveis; o consumo de uma sessão real continua sendo medido por `tl audit` e `tl compare`.
+
 Os testes rodam em Linux e Windows a cada push (CI). O uso diário foi validado no Windows; o `install.ps1` é só para Windows.
 
 ## Privacidade
@@ -63,7 +83,7 @@ mostra nomes de comandos e de projetos: revise antes de colar em issues pública
 - Tokens são estimados (bytes/4); só os totais da API nos transcripts são exatos.
 - Os hooks seguem o formato do Claude Code testado (2.1.x). Um Bash reescrito pelo hook pode aparecer no transcript
   como o comando original, então `% via tl` em `tl audit` pode subestimar o uso; `tl stats` mostra o que o `tl` mediu.
-- Fora do Go, o outline é heurístico (regex, indentação e contagem de chaves).
+- Fora do Go, o outline é heurístico (regex, indentação e contagem de chaves): declarações geradas por macros, assinaturas muito atípicas e métodos definidos fora da classe (C++ `A::f`) podem não aparecer. Nada disso quebra a leitura: `tl read --lines` sempre funciona.
 
 ## Licença
 [MIT](LICENSE)

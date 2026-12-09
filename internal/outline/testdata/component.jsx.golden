@@ -1,0 +1,5 @@
+# component.jsx (31 lines, 4 symbols)
+   3-12   Card                           | export function Card({ title, children }) {
+  14-24   Counter                        | export class Counter extends React.Component {
+  17-19   Counter.inc                    | inc() {
+  21-23   Counter.render                 | render() {

@@ -325,7 +325,10 @@ func Format(r *Report) string {
 	for k := range r.Tools {
 		names = append(names, k)
 	}
-	sort.Slice(names, func(i, j int) bool { return r.Tools[names[i]].Tokens > r.Tools[names[j]].Tokens })
+	sort.Slice(names, func(i, j int) bool {
+		a, b := r.Tools[names[i]].Tokens, r.Tools[names[j]].Tokens
+		return a > b || (a == b && names[i] < names[j])
+	})
 	fmt.Fprintf(&b, "%-22s %7s %10s %5s\n", "ferramenta", "chamadas", "tokens", "%")
 	for i, k := range names {
 		if i >= 8 {
@@ -338,7 +341,10 @@ func Format(r *Report) string {
 	for k := range r.Cmds {
 		keys = append(keys, k)
 	}
-	sort.Slice(keys, func(i, j int) bool { return r.Cmds[keys[i]].Tokens > r.Cmds[keys[j]].Tokens })
+	sort.Slice(keys, func(i, j int) bool {
+		a, b := r.Cmds[keys[i]].Tokens, r.Cmds[keys[j]].Tokens
+		return a > b || (a == b && keys[i] < keys[j])
+	})
 	fmt.Fprintf(&b, "\n%-26s %6s %10s %12s\n", "Bash (top por tokens)", "runs", "tokens", "economizável")
 	for i, k := range keys {
 		if i >= 8 {

@@ -1,0 +1,6 @@
+# ci.yml (14 lines, 5 symbols)
+   1-1    name                           | name: CI
+   2-4    on                             | on:
+   5-6    env                            | env:
+   7-12   jobs                           | jobs:
+  13-13   permissions                    | permissions: read-all

@@ -207,7 +207,7 @@ func dockerOutput(a []string, s string, exit int) (Result, bool) {
 	case isDockerBuild(a):
 		if exit != 0 {
 			// failure: the interesting part is the tail (ERROR block + last log lines)
-			return cap(s, 5, 40), true
+			return cap(s, 5, 20), true
 		}
 		var keep []string
 		seen := map[string]bool{}

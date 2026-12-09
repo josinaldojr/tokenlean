@@ -17,6 +17,27 @@ func bare(s string) string {
 
 // Format renders the fixed-context report in pt-BR.
 func Format(items []Item, st *audit.CtxStats) string {
+	if st == nil {
+		st = &audit.CtxStats{}
+	}
+	// canonical order: the report must not depend on how the inventory was collected
+	items = append([]Item{}, items...)
+	sort.SliceStable(items, func(i, j int) bool {
+		a, b := items[i], items[j]
+		if a.Kind != b.Kind {
+			return a.Kind < b.Kind
+		}
+		if a.Name != b.Name {
+			return a.Name < b.Name
+		}
+		if a.Path != b.Path {
+			return a.Path < b.Path
+		}
+		if a.Tokens != b.Tokens {
+			return a.Tokens < b.Tokens
+		}
+		return a.Lines < b.Lines
+	})
 	var b strings.Builder
 	median, min, max, share, tokenTurns := st.Summary()
 	var processed, turns int
@@ -45,7 +66,9 @@ func Format(items []Item, st *audit.CtxStats) string {
 	for k := range byKind {
 		kinds = append(kinds, k)
 	}
-	sort.Slice(kinds, func(i, j int) bool { return byKind[kinds[i]] > byKind[kinds[j]] })
+	sort.Slice(kinds, func(i, j int) bool {
+		return byKind[kinds[i]] > byKind[kinds[j]] || (byKind[kinds[i]] == byKind[kinds[j]] && kinds[i] < kinds[j])
+	})
 	for _, k := range kinds {
 		n := 0
 		for _, it := range items {
@@ -61,7 +84,19 @@ func Format(items []Item, st *audit.CtxStats) string {
 
 	// biggest items
 	sorted := append([]Item{}, items...)
-	sort.Slice(sorted, func(i, j int) bool { return sorted[i].Tokens > sorted[j].Tokens })
+	sort.Slice(sorted, func(i, j int) bool {
+		a, b := sorted[i], sorted[j]
+		if a.Tokens != b.Tokens {
+			return a.Tokens > b.Tokens
+		}
+		if a.Kind != b.Kind {
+			return a.Kind < b.Kind
+		}
+		if a.Name != b.Name {
+			return a.Name < b.Name
+		}
+		return a.Path < b.Path
+	})
 	fmt.Fprintf(&b, "\nMAIORES ITENS\n")
 	for i, it := range sorted {
 		if i >= 6 || it.Tokens == 0 {

@@ -1,0 +1,28 @@
+syntax = "proto3";
+package shop.v1;
+
+// An order.
+message Order {
+  string id = 1;
+  message Line {
+    string sku = 1;
+    int32 qty = 2;
+  }
+  repeated Line lines = 2;
+  oneof payment {
+    string card = 3;
+    string cash = 4;
+  }
+}
+
+enum Status {
+  NEW = 0;
+  DONE = 1;
+}
+
+service Shop {
+  rpc Place(Order) returns (Order);
+  rpc Watch(Order) returns (stream Order) {
+    option deprecated = true;
+  }
+}

@@ -1,0 +1,13 @@
+name: CI
+on:
+  push:
+    branches: [main]
+env:
+  GO: "1.25"
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - run: go test ./...
+# trailing comment
+permissions: read-all

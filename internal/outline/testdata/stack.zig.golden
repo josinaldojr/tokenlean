@@ -1,0 +1,7 @@
+# stack.zig (27 lines, 6 symbols)
+   3-16   Stack                          | pub const Stack = struct {
+   7-11   Stack.push                     | pub fn push(self: *Stack, b: u8) !void {
+  13-15   Stack.len                      | fn len(self: Stack) usize {
+  18-18   Color                          | const Color = enum { red, green };
+  20-22   main                           | pub fn main() !void {
+  24-26   push works                     | test "push works" {

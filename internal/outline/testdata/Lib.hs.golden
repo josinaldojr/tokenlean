@@ -1,0 +1,8 @@
+# Lib.hs (28 lines, 7 symbols)
+   1-3    module Lib                     | module Lib (area, Shape(..)) where
+   5-9    Shape                          | data Shape
+  11-12   HasArea                        | class HasArea a where
+  14-16   HasArea                        | instance HasArea Shape where
+  18-22   area                           | area :: Shape -> Double
+  24-25   sorted                         | sorted :: Ord a => [a] -> [a]
+  27-27   Name                           | type Name = String

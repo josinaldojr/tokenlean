@@ -1,0 +1,12 @@
+# Repo.kt (42 lines, 11 symbols)
+   5-6    User                           | data class User(val id: Int, val name: String)
+   8-10   Store                          | interface Store<T> {
+   9-9    Store.get                      | fun get(id: Int): T?
+  12-31   Repo                           | class Repo(private val db: Db) : Store<User> {
+  16-19   Repo.get                       | override fun get(id: Int): User? {
+  21-26   Repo.refresh                   | suspend fun refresh(
+  29-29   Repo.create                    | fun create(): Repo = Repo(Db())
+  33-36   Defaults                       | object Defaults {
+  35-35   Defaults.limit                 | fun limit() = LIMIT
+  38-38   names                          | fun List<User>.names(): List<String> = map { it.name }
+  40-41   helper                         | private fun helper() {

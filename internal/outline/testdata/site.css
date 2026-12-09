@@ -1,0 +1,23 @@
+/* Base styles { not a rule } */
+:root {
+  --c: red;
+}
+
+body, html {
+  margin: 0;
+}
+
+.card > .title:hover {
+  color: var(--c);
+}
+
+@media (max-width: 600px) {
+  .card {
+    display: none;
+  }
+}
+
+@keyframes spin {
+  from { transform: rotate(0); }
+  to { transform: rotate(360deg); }
+}

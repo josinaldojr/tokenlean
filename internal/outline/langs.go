@@ -15,6 +15,7 @@ type rule struct {
 	noSemi  bool // ignore forward declarations ending in ';'
 	nameGrp int  // capture group with the name (default 2)
 	fix     func(string) string
+	endFmt  string // block ends at the first later line matching this pattern (%s = symbol name)
 }
 
 type lang struct {
@@ -274,7 +275,9 @@ func parseLang(lines []string, lg lang) []Symbol {
 				full = scopes[len(scopes)-1].name + "." + name
 			}
 			sym := Symbol{Name: full, Text: trunc(l, 110), Start: extendUp(lines, ln, lg), Indent: ind, decl: ln}
-			if lg.ends == "brace" {
+			if ru.endFmt != "" {
+				sym.End = endByPattern(lines, ln, ru.endFmt, name)
+			} else if lg.ends == "brace" {
 				if e, ok := braceEnd(lines, ln, lg.sq); ok {
 					sym.End = e
 				}
@@ -317,7 +320,7 @@ func parseMarkdown(lines []string) []Symbol {
 // braceEnd finds the line where the brace opened at/after decl closes.
 // ok=false when no body is found (caller falls back to indentation).
 func braceEnd(lines []string, decl int, sq bool) (int, bool) {
-	depth, found, inBlock := 0, false, false
+	depth, parens, found, inBlock := 0, 0, false, false
 	for i := decl - 1; i < len(lines) && i < decl-1+20000; i++ {
 		l := lines[i]
 
@@ -352,13 +355,23 @@ func braceEnd(lines []string, decl int, sq bool) (int, bool) {
 				} else if j+3 < len(l) && l[j+1] == '\\' && l[j+3] == '\'' {
 					j += 3
 				}
+			case '(':
+				parens++
+			case ')':
+				if parens > 0 {
+					parens--
+				}
 			case '{':
-				depth++
-				found = true
+				if parens == 0 || found {
+					depth++
+					found = true
+				}
 			case '}':
-				depth--
-				if found && depth <= 0 {
-					return i + 1, true
+				if parens == 0 || found {
+					depth--
+					if found && depth <= 0 {
+						return i + 1, true
+					}
 				}
 			}
 		}
@@ -368,8 +381,14 @@ func braceEnd(lines []string, decl int, sq bool) (int, bool) {
 			if strings.HasSuffix(t, ";") {
 				return i + 1, true
 			}
-			if i+1 >= len(lines) || i-(decl-1) >= 6 || !continues(t, strings.TrimSpace(lines[i+1])) {
+			if i-(decl-1) >= 6 {
 				return 0, false
+			}
+			if i+1 >= len(lines) || !continues(t, strings.TrimSpace(lines[i+1])) {
+				if parens > 0 {
+					continue
+				}
+				return i + 1, true // bodyless / expression-bodied declaration
 			}
 		}
 	}
@@ -413,6 +432,10 @@ func fillEnds(syms []Symbol, lines []string, kind string) {
 				continue
 			}
 		}
+		if kind == "indent" && pyOneLiner.MatchString(lines[syms[i].decl-1]) {
+			syms[i].End = syms[i].decl
+			continue
+		}
 		end := total
 		for j := i + 1; j < len(syms); j++ {
 			if syms[j].Indent <= syms[i].Indent {
@@ -424,14 +447,53 @@ func fillEnds(syms []Symbol, lines []string, kind string) {
 	}
 }
 
+var (
+	endWord      = regexp.MustCompile(`(^|[\s;)\]}])end[\s,;)]*$`)
+	endlessDef   = regexp.MustCompile(`^\s*def\s+[\w.?!]+(\([^)]*\))?\s*=[^=~>]`)
+	blockEndLine = regexp.MustCompile(`^end([^\w]|$)`)
+	pyOneLiner   = regexp.MustCompile(`^\s*(async\s+)?def\s.*\)\s*(->[^:]+)?:\s*[^\s#]`)
+)
+
+// rubyEnd finds the closing `end` of Ruby/Lua/Elixir/Julia blocks; one-liners end on their own line.
 func rubyEnd(lines []string, decl, indent int) (int, bool) {
+	first := lines[decl-1]
+	if strings.Contains(first, ", do:") || endlessDef.MatchString(first) || endWord.MatchString(strings.TrimSpace(first)) {
+		return decl, true
+	}
 	for i := decl; i < len(lines); i++ {
 		t := strings.TrimSpace(lines[i])
-		if t != "" && indentOf(lines[i]) == indent && (t == "end" || strings.HasPrefix(t, "end ") || strings.HasPrefix(t, "end.")) {
+		if t != "" && indentOf(lines[i]) == indent && blockEndLine.MatchString(t) {
 			return i + 1, true
 		}
 	}
 	return 0, false
+}
+
+// endByPattern returns the line of the first match of pattern after decl (decl itself when none).
+func endByPattern(lines []string, decl int, format, name string) int {
+	pat := format
+	last := strings.HasPrefix(format, "last:")
+	if last {
+		pat = strings.TrimPrefix(format, "last:")
+		format = pat
+	}
+	if strings.Contains(format, "%s") {
+		pat = strings.Replace(format, "%s", regexp.QuoteMeta(name), 1)
+	}
+	re, err := regexp.Compile(pat)
+	if err != nil {
+		return decl
+	}
+	end := decl
+	for i := decl; i < len(lines); i++ {
+		if re.MatchString(lines[i]) {
+			if !last {
+				return i + 1
+			}
+			end = i + 1
+		}
+	}
+	return end
 }
 
 func semiEnd(lines []string, decl int) (int, bool) {

@@ -1,0 +1,5 @@
+# deploy.sh (26 lines, 4 symbols)
+   5-7    log                            | log() {
+   9-16   build                          | function build {
+  18-18   push                           | push() { docker push "$1"; }
+  20-23   main                           | main() {

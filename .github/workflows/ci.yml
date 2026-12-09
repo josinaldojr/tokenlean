@@ -41,3 +41,10 @@ jobs:
 
       - name: build
         run: go build ./cmd/tl
+
+      - name: race detector (linux)
+        if: runner.os == 'Linux'
+        run: go test -race ./...
+
+      - name: benchmark (retenção e ganho mínimo)
+        run: go run ./cmd/tl bench

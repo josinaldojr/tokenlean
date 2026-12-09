@@ -1,0 +1,7 @@
+# engine.cpp (45 lines, 6 symbols)
+   4-44   eng                            | namespace eng {
+  10-26   Buffer                         | class Buffer {
+  15-17   Buffer.at                      | T& at(int i) {
+  19-21   Buffer.count                   | static int count(const std::string& s = "{}") const {
+  34-37   helper                         | static void helper(int a,
+  39-42   main                           | int main(int argc, char** argv)

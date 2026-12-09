@@ -1,0 +1,5 @@
+# Makefile (18 lines, 4 symbols)
+   5-5    all                            | all: build test
+   7-11   build                          | build: main.o util.o
+  13-14   test                           | test:
+  16-17   clean                          | clean:

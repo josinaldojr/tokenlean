@@ -1,0 +1,11 @@
+# models.rb (42 lines, 10 symbols)
+   3-41   Billing                        | module Billing
+   4-34   Billing.Invoice                | class Invoice < Base
+   8-10   Billing.Invoice.initialize     | def initialize(total)
+  12-14   Billing.Invoice.total_with_tax | def total_with_tax
+  16-18   Billing.Invoice.build          | def self.build(attrs = {})
+  20-20   Billing.Invoice.paid?          | def paid? = @paid
+  22-22   Billing.Invoice.open?          | def open?; !@paid; end
+  26-33   Billing.Invoice.secret         | def secret
+  36-40   Billing.Helpers                | module Helpers
+  37-39   Billing.Helpers.fmt            | def fmt(n)

@@ -1,0 +1,8 @@
+# shop.proto (29 lines, 7 symbols)
+   4-16   Order                          | message Order {
+   7-10   Order.Line                     | message Line {
+  12-15   Order.payment                  | oneof payment {
+  18-21   Status                         | enum Status {
+  23-28   Shop                           | service Shop {
+  24-24   Shop.Place                     | rpc Place(Order) returns (Order);
+  25-27   Shop.Watch                     | rpc Watch(Order) returns (stream Order) {

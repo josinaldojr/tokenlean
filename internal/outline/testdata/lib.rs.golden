@@ -1,0 +1,14 @@
+# lib.rs (60 lines, 13 symbols)
+   6-9    Point                          | pub struct Point<T> {
+  11-14   Shape                          | pub enum Shape {
+  16-21   Area                           | pub trait Area {
+  17-17   Area.area                      | fn area(&self) -> f64;
+  18-20   Area.name                      | fn name(&self) -> &'static str {
+  23-33   Point<T>                       | impl<T: Copy> Point<T> {
+  28-32   Point<T>.swap                  | pub fn swap<'a>(&'a self, label: &'a str) -> (&'a str, T) {
+  35-39   Shape                          | impl fmt::Display for Shape {
+  36-38   Shape.fmt                      | fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+  41-45   util                           | pub mod util {
+  42-44   util.clamp                     | pub fn clamp(v: i32) -> i32 {
+  52-59   tests                          | mod tests {
+  56-58   tests.it_works                 | fn it_works() {

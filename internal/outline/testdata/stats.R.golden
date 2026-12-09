@@ -1,0 +1,4 @@
+# stats.R (17 lines, 3 symbols)
+   1-7    mean2                          | mean2 <- function(x, na.rm = FALSE) {
+   9-9    square                         | square = function(x) x^2
+  11-14   helper.fn                      | helper.fn <- function(a,

@@ -1,0 +1,10 @@
+# Token.sol (31 lines, 9 symbols)
+   4-6    IERC20                         | interface IERC20 {
+   5-5    IERC20.transfer                | function transfer(address to, uint256 v) external returns (bool);
+   8-30   Token                          | contract Token is IERC20 {
+  10-10   Token.Transfer                 | event Transfer(address indexed from, address indexed to, uint256 v);
+  11-11   Token.Insufficient             | error Insufficient(uint256 have);
+  13-15   Token.Meta                     | struct Meta {
+  17-20   Token.onlyOwner                | modifier onlyOwner() {
+  22-24   Token.constructor              | constructor(uint256 supply) {
+  26-29   Token.transfer                 | function transfer(address to, uint256 v) external override returns (bool) {

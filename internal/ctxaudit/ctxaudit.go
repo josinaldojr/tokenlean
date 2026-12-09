@@ -161,6 +161,8 @@ func Inventory(cwd, home string) []Item {
 	// MCP servers (names only: tool schemas are not measurable from disk)
 	seen := map[string]bool{}
 	addMCP := func(src string, names []string) {
+		names = append([]string(nil), names...)
+		sort.Strings(names)
 		for _, n := range names {
 			if !seen[n] {
 				seen[n] = true
