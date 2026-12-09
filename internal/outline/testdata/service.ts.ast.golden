@@ -1,0 +1,14 @@
+# service.ts (53 lines, 13 symbols)
+   3-27   UserService                    | export class UserService extends Base<User> implements OnInit {
+   8-10   UserService.constructor        | constructor(private readonly http: HttpClient) {
+  12-18   UserService.load               | async load(id: string): Promise<User | undefined> {
+  20-22   UserService.size               | get size(): number {
+  24-26   UserService.create             | static create(): UserService {
+  29-32   Options                        | export interface Options<T = string> {
+  31-31   Options.run                    | run(): void;
+  34-34   Handler                        | export type Handler = (e: Event) => void;
+  36-36   Color                          | export enum Color { Red, Green }
+  38-44   parse                          | export function parse<T>(
+  46-48   double                         | export const double = async (n: number): Promise<number> => {
+  50-50   helper                         | const helper = (a: number) => a + 1;
+  52-52   main                           | export default function main() {}

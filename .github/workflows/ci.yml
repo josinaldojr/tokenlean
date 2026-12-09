@@ -48,3 +48,6 @@ jobs:
 
       - name: benchmark (retenção e ganho mínimo)
         run: go run ./cmd/tl bench
+
+      - name: outline com backend AST (tree-sitter)
+        run: go test -tags treesitter ./internal/outline
