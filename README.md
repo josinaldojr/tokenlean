@@ -1,5 +1,7 @@
 # tokenlean (`tl`)
 
+[![CI](https://github.com/josinaldojr/tokenlean/actions/workflows/ci.yml/badge.svg)](https://github.com/josinaldojr/tokenlean/actions/workflows/ci.yml)
+
 CLI em Go para reduzir os tokens que um agente de código (pensado para o Claude Code) gasta: comprime a saída de
 comandos, lê arquivos por trecho em vez de inteiros e mede o consumo real a partir dos transcripts.
 
@@ -50,7 +52,7 @@ depois de instalar e confira com `tl doctor`.
 Skill e hooks, nesse caso, são manuais: copie `skill/tokenlean` para `~/.claude/skills/` e mescle
 `hooks/settings.example.json` em `~/.claude/settings.json`.
 
-Testado no Windows. O código compila e passa no `go vet` para Linux e macOS, mas os testes só foram executados no Windows.
+Os testes rodam em Linux e Windows a cada push (CI). O uso diário foi validado no Windows; o `install.ps1` é só para Windows.
 
 ## Privacidade
 Tudo roda localmente e nada é enviado para fora. `tl audit`, `tl context` e `tl compare` leem os transcripts do Claude
