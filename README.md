@@ -18,8 +18,8 @@ CLI em Go que fica entre o agente e o shell para gastar menos tokens.
 | Hook | `tl hook` reescreve comandos simples do Bash para `tl run --` |
 
 ## Instalar
-    go build -o tl.exe .      # coloque no PATH
-    # ou, sem clonar: go install github.com/josinaldojr/tokenlean@latest   (gera "tokenlean.exe"; renomeie para tl.exe)
+    go build -o tl.exe ./cmd/tl      # coloque no PATH
+    # ou, sem clonar: go install github.com/josinaldojr/tokenlean/cmd/tl@latest   (gera tl.exe direto)
     # skill: copie skill/tokenlean para ~/.claude/skills/
     # hook: mescle hooks/settings.example.json em ~/.claude/settings.json
 

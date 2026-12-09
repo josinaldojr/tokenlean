@@ -94,7 +94,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Testes falharam; instalação abortada (use -SkipTests para ignorar).' }
     }
     Write-Step 'go build'
-    & go build -o tl.exe .
+    & go build -o tl.exe ./cmd/tl
     if ($LASTEXITCODE -ne 0) { throw 'Falha na compilação.' }
 } finally { Pop-Location }
 
