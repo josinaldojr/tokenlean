@@ -24,3 +24,7 @@ CLI em Go que fica entre o agente e o shell para gastar menos tokens.
 
 ## Próximos passos
 Mais linguagens no outline (Java, C#), medição real de tokens por sessão, filtros para dotnet build e pip/npm install.
+
+## Licença
+
+[MIT](LICENSE)
